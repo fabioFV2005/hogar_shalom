@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Admin — Nueva convocatoria{% endblock %}
+
+{% block head_extra %}
+<style>
+  .form-page { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+  .form-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg); padding: 32px;
+    box-shadow: var(--shadow-md); animation: fade-up 0.4s ease both;
+  }
+  .form-card h1 { font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .form-card .sub { color: var(--gray-500); margin-bottom: 28px; font-size: .95rem; }
+  .form-row { display: flex; gap: 14px; }
+  .form-row .form-group { flex: 1; }
+  .form-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .form-actions .btn { padding: 12px 24px; }
+
+  #mapa { width: 100%; height: 280px; border-radius: var(--radius-sm); border: 1.5px solid var(--gray-300); margin-bottom: 16px; }
+
+  .coords-info {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--green-50); border: 1px solid #c8e6c9;
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: .85rem; color: var(--green-800); margin-bottom: 16px;
+  }
+  .coords-info .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  @media (max-width: 600px) {
+    .form-row { flex-direction: column; }
+    .form-card { padding: 24px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm" style="margin-bottom:16px;">
+      <i data-lucide="arrow-left" class="icon"></i> Volver al panel
+    </a>
+    <h1>Nueva convocatoria</h1>
+    <p class="sub">Publica un nuevo llamado para voluntarios. Selecciona la ubicación en el mapa.</p>
+
+    <form method="post" action="{{ url_for('nueva_convocatoria') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="titulo" class="form-label">Título</label>
+        <input type="text" id="titulo" name="titulo" class="form-input"
+               placeholder="Ej. Acompañamiento en actividades recreativas"
+               value="{{ titulo or '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion" class="form-label">Descripción</label>
+        <textarea id="descripcion" name="descripcion" class="form-textarea"
+                  placeholder="Describe en qué consiste esta oportunidad de voluntariado..." required>{{ descripcion or '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="lugar" class="form-label">Lugar <span style="font-weight:400;color:var(--gray-400);">(opcional)</span></label>
+        <input type="text" id="lugar" name="lugar" class="form-input"
+               placeholder="Ej. Hogar Shalom, Buenos Aires" value="{{ lugar or '' }}">
+      </div>
+
+      <div id="mapa"></div>
+
+      <div class="coords-info" id="coordsInfo" {% if not latitud and not longitud %}style="display:none;"{% endif %}>
+        <i data-lucide="map-pin" class="icon"></i>
+        <span id="coordsText">
+          {% if latitud and longitud %}
+            Latitud: {{ latitud }}, Longitud: {{ longitud }}
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="latitud" class="form-label">Latitud</label>
+          <input type="text" id="latitud" name="latitud" class="form-input"
+                 value="{{ latitud or '' }}" readonly required>
+        </div>
+        <div class="form-group">
+          <label for="longitud" class="form-label">Longitud</label>
+          <input type="text" id="longitud" name="longitud" class="form-input"
+                 value="{{ longitud or '' }}" readonly required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fecha_evento" class="form-label">Fecha del evento <span style="font-weight:400;color:var(--gray-400);">(opcional)</span></label>
+          <input type="date" id="fecha_evento" name="fecha_evento" class="form-input"
+                 value="{{ fecha_evento or '' }}">
+        </div>
+        <div class="form-group">
+          <label for="cupo" class="form-label">Cupo disponible <span style="font-weight:400;color:var(--gray-400);">(opcional)</span></label>
+          <input type="number" id="cupo" name="cupo" class="form-input"
+                 placeholder="Ej. 10" min="1" value="{{ cupo or '' }}">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i data-lucide="check-circle" class="icon"></i> Publicar convocatoria
+        </button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg">
+          <i data-lucide="x" class="icon"></i> Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block fab %}{% endblock %}
+
+{% block scripts %}
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css">
+<script>
+  mapboxgl.accessToken = '{{ mapbox_token }}';
+  const lngField = document.getElementById('longitud');
+  const latField = document.getElementById('latitud');
+  const coordsInfo = document.getElementById('coordsInfo');
+  const coordsText = document.getElementById('coordsText');
+
+  const mapa = new mapboxgl.Map({
+    container: 'mapa',
+    style: 'mapbox://styles/mapbox/streets-v12',
+    center: [-66.1570, -17.3935],
+    zoom: 4,
+  });
+
+  let marcador = null;
+
+  {% if latitud and longitud %}
+    (function() {
+      const lat = {{ latitud }};
+      const lng = {{ longitud }};
+      marcador = new mapboxgl.Marker({ color: '#0f4c3a' })
+        .setLngLat([lng, lat])
+        .addTo(mapa);
+      mapa.setCenter([lng, lat]);
+      mapa.setZoom(13);
+    })();
+  {% endif %}
+
+  mapa.on('click', function (e) {
+    const lng = e.lngLat.lng.toFixed(6);
+    const lat = e.lngLat.lat.toFixed(6);
+    latField.value = lat;
+    lngField.value = lng;
+
+    coordsInfo.style.display = 'flex';
+    coordsText.textContent = 'Latitud: ' + lat + ', Longitud: ' + lng;
+
+    if (marcador) marcador.remove();
+    marcador = new mapboxgl.Marker({ color: '#0f4c3a' })
+      .setLngLat([lng, lat])
+      .addTo(mapa);
+  });
+</script>
+{% endblock %}

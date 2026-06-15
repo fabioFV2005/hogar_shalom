@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Voluntariado — Hogar Shalom{% endblock %}
+
+{% block head_extra %}
+<style>
+  .header-section {
+    background: linear-gradient(135deg, var(--green-950), var(--green-800));
+    color: var(--white); padding: 56px 24px; text-align: center;
+  }
+  .header-section h1 { font-size: 2.4rem; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 10px; }
+  .header-section p { color: rgba(255,255,255,0.7); font-size: 1.05rem; max-width: 520px; margin: 0 auto; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .vol-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); padding: 24px;
+    box-shadow: var(--shadow-sm); transition: all 0.25s ease;
+    animation: fade-up 0.4s ease both;
+  }
+  .vol-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .vol-card .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-50); color: var(--green-800);
+    border: 1px solid #c8e6c9; border-radius: 999px;
+    padding: 4px 11px; font-size: .8rem; font-weight: 600; margin-bottom: 12px;
+  }
+  .vol-card .chip .icon { width: 14px; height: 14px; }
+  .vol-card h2 { font-size: 1.2rem; margin-bottom: 8px; color: var(--gray-900); }
+  .vol-card .desc { color: var(--gray-500); font-size: .93rem; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .vol-card .meta { font-size: .88rem; color: var(--gray-500); display: grid; gap: 4px; margin-bottom: 14px; }
+  .vol-card .meta strong { color: var(--gray-700); }
+  .vol-card .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+  @media (max-width: 840px) {
+    .grid { grid-template-columns: 1fr; }
+    .header-section h1 { font-size: 1.8rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header-section">
+  <h1 class="anim-fade-up">Convocatorias de voluntariado</h1>
+  <p class="anim-fade-up anim-delay-1">Elige una convocatoria y postúlate para acompañar a nuestros adultos mayores.</p>
+</div>
+
+<section class="container page-section">
+  {% if convocatorias %}
+    <div class="grid">
+      {% for c in convocatorias %}
+        <article class="vol-card" style="animation-delay:{{ loop.index0 * 0.08 }}s">
+          <span class="chip"><i data-lucide="heart-handshake" class="icon"></i> Voluntariado</span>
+          <h2>{{ c.titulo }}</h2>
+          <p class="desc">{{ c.descripcion }}</p>
+          <div class="meta">
+            {% if c.lugar %}<span><strong>Lugar:</strong> {{ c.lugar }}</span>{% endif %}
+            {% if c.fecha_evento %}<span><strong>Fecha:</strong> {{ c.fecha_evento }}</span>{% endif %}
+            {% if c.cupo %}<span><strong>Cupo:</strong> {{ c.cupo }}</span>{% endif %}
+          </div>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('ver_convocatoria', convocatoria_id=c.id) }}">
+              <i data-lucide="map-pinned" class="icon"></i> Ver detalle
+            </a>
+            {% if c.id in suscritas_ids %}
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('mis_suscripciones') }}">
+                <i data-lucide="check-check" class="icon"></i> Ya inscrito
+              </a>
+            {% else %}
+              <form method="post" action="{{ url_for('suscribirse', convocatoria_id=c.id) }}">
+                <button type="submit" class="btn btn-primary btn-sm">
+                  <i data-lucide="send" class="icon"></i> Postularme
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state anim-fade-up">
+      <i data-lucide="calendar-x-2" class="icon"></i>
+      <p style="font-size:1.05rem;">No hay convocatorias activas en este momento.</p>
+      <p>Vuelve a consultar pronto o contáctanos para más información.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

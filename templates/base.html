@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Hogar Shalom{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-950: #0a2e22;
+      --green-900: #0f4c3a;
+      --green-800: #166b4f;
+      --green-700: #1e8a64;
+      --green-600: #26a979;
+      --green-500: #40c08b;
+      --green-100: #e8f5e9;
+      --green-50: #f1faf3;
+
+      --orange-600: #e67e22;
+      --orange-500: #f39c12;
+      --orange-50: #fef9e7;
+
+      --red-600: #c0392b;
+      --red-50: #fdedec;
+
+      --blue-600: #2980b9;
+      --blue-50: #eaf2f8;
+
+      --gray-950: #111318;
+      --gray-900: #1a1d24;
+      --gray-800: #2d3139;
+      --gray-700: #4a4e57;
+      --gray-600: #6b707a;
+      --gray-500: #8e939d;
+      --gray-400: #b0b5be;
+      --gray-300: #d0d4db;
+      --gray-200: #e6e8ec;
+      --gray-100: #f3f4f6;
+      --gray-50: #fafbfc;
+
+      --white: #ffffff;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+      --shadow-xl: 0 20px 60px rgba(0,0,0,0.1);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --max-w: 1140px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--gray-900);
+      background: var(--gray-50);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; height: auto; display: block; }
+    .icon { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+
+    /* Animations */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slide-down {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes toast-out {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(24px); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .anim-fade-up { animation: fade-up 0.5s ease both; }
+    .anim-fade-in { animation: fade-in 0.4s ease both; }
+    .anim-delay-1 { animation-delay: 0.1s; }
+    .anim-delay-2 { animation-delay: 0.2s; }
+    .anim-delay-3 { animation-delay: 0.3s; }
+
+    /* ============ NAVBAR ============ */
+    .navbar {
+      position: sticky; top: 0; z-index: 1000;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-200);
+      transition: box-shadow 0.3s;
+    }
+    .navbar.scrolled { box-shadow: var(--shadow-sm); }
+    .nav-inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; height: 64px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.1rem; color: var(--gray-900);
+      letter-spacing: -0.02em;
+    }
+    .nav-brand img { height: 36px; width: 36px; object-fit: contain; border-radius: 8px; }
+    .nav-brand .brand-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green-600); display: inline-block;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-links .nav-user {
+      display: flex; align-items: center; gap: 6px;
+      color: var(--gray-600); font-size: .9rem; font-weight: 500;
+      padding: 0 8px;
+    }
+    .nav-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; border-radius: 999px;
+      background: var(--orange-600); color: #fff;
+      font-size: .7rem; font-weight: 700; padding: 0 5px;
+      line-height: 1;
+    }
+    .nav-toggle {
+      display: none; background: none; border: none; cursor: pointer;
+      padding: 8px; color: var(--gray-700); border-radius: var(--radius-sm);
+    }
+    .nav-toggle:hover { background: var(--gray-100); }
+    .nav-toggle .icon { width: 22px; height: 22px; }
+
+    /* ============ BUTTONS ============ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; cursor: pointer; border: 1px solid transparent;
+      padding: 9px 18px; border-radius: var(--radius-sm);
+      font-size: .9rem; font-weight: 600; font-family: var(--font);
+      transition: all 0.2s ease; white-space: nowrap;
+      line-height: 1.4;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--green-900); color: var(--white);
+    }
+    .btn-primary:hover { background: var(--green-800); box-shadow: 0 4px 14px rgba(15,76,58,0.3); }
+    .btn-secondary {
+      background: var(--white); color: var(--gray-700);
+      border-color: var(--gray-300);
+    }
+    .btn-secondary:hover { background: var(--gray-100); border-color: var(--gray-400); }
+    .btn-ghost {
+      background: transparent; color: var(--gray-600);
+    }
+    .btn-ghost:hover { background: var(--gray-100); color: var(--gray-900); }
+    .btn-sm { padding: 6px 13px; font-size: .84rem; }
+    .btn-lg { padding: 12px 24px; font-size: 1rem; }
+    .btn-danger { background: var(--red-600); color: var(--white); }
+    .btn-danger:hover { background: #a93226; }
+    .btn-accent { background: var(--orange-600); color: var(--white); }
+    .btn-accent:hover { background: #d35400; }
+
+    /* ============ FLASH TOASTS ============ */
+    .toast-container {
+      position: fixed; top: 80px; right: 24px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px;
+      max-width: 400px; width: 100%;
+      pointer-events: none;
+    }
+    .toast {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 14px 16px; border-radius: var(--radius-sm);
+      font-weight: 500; font-size: .9rem;
+      box-shadow: var(--shadow-lg); border: 1px solid;
+      animation: toast-in 0.35s ease both;
+      pointer-events: auto;
+      word-break: break-word;
+    }
+    .toast.removing { animation: toast-out 0.3s ease both; }
+    .toast .toast-icon { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+    .toast .toast-body { flex: 1; }
+    .toast .toast-close {
+      background: none; border: none; cursor: pointer; padding: 2px;
+      color: inherit; opacity: 0.6; flex-shrink: 0;
+    }
+    .toast .toast-close:hover { opacity: 1; }
+    .toast.success { background: var(--green-50); color: var(--green-900); border-color: #c8e6c9; }
+    .toast.danger { background: var(--red-50); color: var(--red-600); border-color: #f5c6cb; }
+    .toast.warning { background: var(--orange-50); color: #8a5d00; border-color: #f5e3bd; }
+    .toast.info { background: var(--blue-50); color: var(--blue-600); border-color: #b8d4f0; }
+
+    /* ============ FORMS ============ */
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block; font-weight: 600; margin-bottom: 6px;
+      font-size: .88rem; color: var(--gray-700);
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--gray-300); border-radius: var(--radius-sm);
+      font-size: .95rem; font-family: var(--font); transition: all 0.2s;
+      background: var(--white); color: var(--gray-900);
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      outline: none; border-color: var(--green-700);
+      box-shadow: 0 0 0 3px rgba(15,76,58,0.1);
+    }
+    .form-input.error, .form-textarea.error {
+      border-color: var(--red-600);
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.1);
+    }
+    .form-textarea { min-height: 100px; resize: vertical; }
+    .form-hint { font-size: .8rem; color: var(--gray-500); margin-top: 4px; }
+    .form-error { font-size: .82rem; color: var(--red-600); margin-top: 4px; font-weight: 500; }
+
+    /* ============ CARDS ============ */
+    .card {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: 24px;
+      box-shadow: var(--shadow-sm); transition: all 0.25s ease;
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card-flat { border: 1px solid var(--gray-200); border-radius: var(--radius-md); overflow: hidden; }
+    .card-flat .card-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--gray-200);
+      font-weight: 600; font-size: 1rem;
+    }
+    .card-flat .card-body { padding: 20px; }
+
+    /* ============ BADGE ============ */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 999px; padding: 4px 11px;
+      font-size: .78rem; font-weight: 600; line-height: 1.4;
+      border: 1px solid transparent;
+    }
+    .badge-green { background: var(--green-50); color: var(--green-800); border-color: #c8e6c9; }
+    .badge-orange { background: var(--orange-50); color: #8a5d00; border-color: #f5e3bd; }
+    .badge-red { background: var(--red-50); color: var(--red-600); border-color: #f5c6cb; }
+    .badge-gray { background: var(--gray-100); color: var(--gray-600); border-color: var(--gray-200); }
+
+    /* ============ TABLES ============ */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--gray-200); vertical-align: middle; font-size: .9rem; }
+    th { color: var(--gray-600); font-weight: 600; background: var(--gray-50); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--gray-50); }
+
+    /* ============ MAIN CONTENT ============ */
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+    .page-section { padding: 48px 0; animation: fade-up 0.5s ease both; }
+    .page-title { font-size: 2rem; letter-spacing: -0.03em; font-weight: 700; margin-bottom: 6px; }
+    .page-subtitle { color: var(--gray-500); font-size: 1.05rem; margin-bottom: 28px; }
+
+    /* Grid helpers */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .gap-16 { gap: 16px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+    .text-center { text-align: center; }
+    .text-muted { color: var(--gray-500); }
+    .w-full { width: 100%; }
+
+    /* Empty state */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 48px 24px; text-align: center;
+      border: 1.5px dashed var(--gray-300); border-radius: var(--radius-md);
+      color: var(--gray-500);
+    }
+    .empty-state .icon { width: 36px; height: 36px; color: var(--gray-400); }
+
+    /* Loading spinner */
+    .spinner {
+      width: 20px; height: 20px; border: 2.5px solid currentColor;
+      border-top-color: transparent; border-radius: 50%;
+      animation: spin 0.6s linear infinite; display: inline-block;
+    }
+
+    /* ============ FOOTER ============ */
+    .footer {
+      margin-top: auto; background: var(--gray-950); color: var(--gray-400);
+      padding: 56px 24px 32px; font-size: .9rem;
+    }
+    .footer-inner { max-width: var(--max-w); margin: 0 auto; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    .footer-brand { font-weight: 700; font-size: 1.1rem; color: var(--white); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .footer-brand img { height: 28px; width: 28px; border-radius: 6px; }
+    .footer-desc { line-height: 1.7; max-width: 320px; }
+    .footer h4 { color: var(--white); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; }
+    .footer a { display: block; color: var(--gray-400); padding: 4px 0; transition: color 0.2s; }
+    .footer a:hover { color: var(--white); }
+    .footer-bottom { border-top: 1px solid var(--gray-800); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: .84rem; }
+    .footer-social { display: flex; gap: 12px; }
+    .footer-social a {
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--gray-700);
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .footer-social a:hover { border-color: var(--gray-400); background: var(--gray-800); }
+    .footer-social a i { font-size: 1.1rem; }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-toggle { display: flex; }
+      .nav-links {
+        position: fixed; top: 64px; left: 0; right: 0;
+        background: var(--white); border-bottom: 1px solid var(--gray-200);
+        flex-direction: column; padding: 16px 24px; gap: 10px;
+        transform: translateY(-110%); opacity: 0;
+        transition: all 0.3s ease; pointer-events: none;
+        box-shadow: var(--shadow-md);
+      }
+      .nav-links.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+      .nav-links .btn { width: 100%; justify-content: center; }
+      .nav-links .nav-user { width: 100%; justify-content: center; padding: 8px 0; }
+      .page-title { font-size: 1.6rem; }
+      .toast-container { left: 16px; right: 16px; max-width: none; top: 72px; }
+    }
+    @media (max-width: 600px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .nav-inner { padding: 0 16px; }
+    }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('index') }}" class="nav-brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo">
+        Hogar Shalom
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menú">
+        <i data-lucide="menu" class="icon"></i>
+      </button>
+      <div class="nav-links" id="navLinks">
+        {% if admin_usuario %}
+          <span class="nav-user">
+            <i data-lucide="shield-check" class="icon" style="color:var(--green-600);"></i>
+            {{ admin_usuario }}
+          </span>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">
+            <i data-lucide="layout-dashboard" class="icon"></i> Panel
+          </a>
+          <a href="{{ url_for('admin_chats') }}" class="btn btn-secondary btn-sm" style="position:relative;">
+            <i data-lucide="message-circle" class="icon"></i> Chats
+            {% if admin_mensajes_no_leidos > 0 %}
+              <span class="nav-badge" style="position:absolute;top:-6px;right:-8px;">{{ admin_mensajes_no_leidos }}</span>
+            {% endif %}
+          </a>
+          <a href="{{ url_for('logout_admin') }}" class="btn btn-ghost btn-sm">
+            <i data-lucide="log-out" class="icon"></i> Salir
+          </a>
+        {% elif usuario_nombre %}
+          <span class="nav-user">
+            <i data-lucide="user-round" class="icon" style="color:var(--green-600);"></i>
+            {{ usuario_nombre }}
+          </span>
+          <a href="{{ url_for('mis_chats') }}" class="btn btn-secondary btn-sm" style="position:relative;">
+            <i data-lucide="message-circle" class="icon"></i> Mensajes
+            {% if usuario_mensajes_no_leidos > 0 %}
+              <span class="nav-badge" style="position:absolute;top:-6px;right:-8px;">{{ usuario_mensajes_no_leidos }}</span>
+            {% endif %}
+          </a>
+          <a href="{{ url_for('mis_suscripciones') }}" class="btn btn-secondary btn-sm">
+            <i data-lucide="clipboard-list" class="icon"></i> Mis voluntariados
+          </a>
+          <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">
+            <i data-lucide="log-out" class="icon"></i> Salir
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">
+            <i data-lucide="log-in" class="icon"></i> Iniciar sesión
+          </a>
+          <a href="{{ url_for('registro') }}" class="btn btn-primary btn-sm">
+            <i data-lucide="user-plus" class="icon"></i> Registrarse
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash toasts -->
+  <div class="toast-container" id="toastContainer">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast {{ category }}" data-toast>
+            <i data-lucide="{% if category == 'success' %}check-circle-2{% elif category == 'danger' %}alert-circle{% elif category == 'warning' %}alert-triangle{% else %}info{% endif %}" class="toast-icon"></i>
+            <span class="toast-body">{{ message }}</span>
+            <button class="toast-close" onclick="closeToast(this)" aria-label="Cerrar">
+              <i data-lucide="x" class="icon"></i>
+            </button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Content -->
+  <main style="flex:1;">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FAB -->
+  {% block fab %}
+    {% if not admin_usuario %}
+    <a href="{{ url_for('voluntariado') }}" class="fab" id="fab" style="
+      position: fixed; right: 24px; bottom: 24px; z-index: 900;
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--green-900); color: var(--white);
+      padding: 14px 22px; border-radius: 999px;
+      font-weight: 600; font-size: .92rem; font-family: var(--font);
+      box-shadow: 0 8px 28px rgba(15,76,58,0.35);
+      transition: all 0.25s ease; border: none; cursor: pointer;
+    " onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 12px 36px rgba(15,76,58,0.4)'"
+       onmouseout="this.style.transform='';this.style.boxShadow=''">
+      <i data-lucide="hand-heart" class="icon" style="width:20px;height:20px;"></i>
+      Quiero hacer voluntariado
+    </a>
+    {% endif %}
+  {% endblock %}
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="">
+            Hogar Shalom
+          </div>
+          <p class="footer-desc">
+            Casa de retiro comprometida con el acompañamiento, cuidado y bienestar
+            de nuestros adultos mayores. Tu tiempo puede transformar vidas.
+          </p>
+        </div>
+        <div>
+          <h4>Navegación</h4>
+          <a href="{{ url_for('index') }}">Inicio</a>
+          <a href="{{ url_for('voluntariado') }}">Voluntariado</a>
+          <a href="{{ url_for('registro') }}">Registrarse</a>
+          <a href="{{ url_for('login') }}">Iniciar sesión</a>
+        </div>
+        <div>
+          <h4>Voluntarios</h4>
+          <a href="{{ url_for('mis_suscripciones') }}">Mis postulaciones</a>
+          <a href="{{ url_for('voluntariado') }}">Convocatorias activas</a>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <a href="tel:+59171487850"><i data-lucide="phone" class="icon" style="width:14px;height:14px;display:inline;"></i> 7148-7850</a>
+          <a href="#"><i data-lucide="mail" class="icon" style="width:14px;height:14px;display:inline;"></i> info@hogarshalom.org</a>
+          <a href="#"><i data-lucide="map-pin" class="icon" style="width:14px;height:14px;display:inline;"></i> Av. Uyuni, Cochabamba, Bolivia</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2025 Hogar Shalom. Todos los derechos reservados.</span>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/profile.php?id=100076359782200" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://www.tiktok.com/@hogar_shalom" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+          <a href="https://wa.me/59171487850" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    lucide.createIcons();
+
+    // Navbar scroll shadow
+    const navbar = document.getElementById('navbar');
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          navbar.classList.toggle('scrolled', window.scrollY > 10);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    // Mobile nav toggle
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      const icon = navToggle.querySelector('.icon');
+      if (navLinks.classList.contains('open')) {
+        icon.setAttribute('data-lucide', 'x');
+      } else {
+        icon.setAttribute('data-lucide', 'menu');
+      }
+      lucide.createIcons();
+    });
+
+    // Close mobile nav on link click
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        navToggle.querySelector('.icon').setAttribute('data-lucide', 'menu');
+        lucide.createIcons();
+      });
+    });
+
+    // Toast auto-dismiss
+    function closeToast(btn) {
+      const toast = btn.closest('[data-toast]');
+      toast.classList.add('removing');
+      setTimeout(() => toast.remove(), 300);
+    }
+    document.querySelectorAll('[data-toast]').forEach(t => {
+      setTimeout(() => {
+        if (t.isConnected) {
+          t.classList.add('removing');
+          setTimeout(() => t.remove(), 300);
+        }
+      }, 5000);
+    });
+
+    // Fab hide on scroll down, show on scroll up
+    const fab = document.getElementById('fab');
+    if (fab) {
+      let lastScroll = 0;
+      window.addEventListener('scroll', () => {
+        const current = window.scrollY;
+        if (current > lastScroll && current > 200) {
+          fab.style.transform = 'translateY(100px)';
+          fab.style.opacity = '0';
+        } else {
+          fab.style.transform = '';
+          fab.style.opacity = '';
+        }
+        lastScroll = current;
+      });
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Mis mensajes — Hogar Shalom{% endblock %}
+
+{% block head_extra %}
+<style>
+  .chat-page { max-width: 800px; margin: 0 auto; padding: 32px 24px; }
+  .chat-page h1 { font-size: 1.6rem; margin-bottom: 6px; }
+  .chat-page .sub { color: var(--gray-500); margin-bottom: 24px; }
+
+  .conv-list { display: grid; gap: 10px; }
+  .conv-item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); padding: 16px 18px;
+    box-shadow: var(--shadow-sm); transition: all 0.2s ease;
+    animation: fade-up 0.3s ease both;
+    position: relative;
+  }
+  .conv-item:hover { border-color: var(--green-300); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .conv-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--green-50); color: var(--green-700);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .conv-avatar .icon { width: 20px; height: 20px; }
+  .conv-body { flex: 1; min-width: 0; }
+  .conv-body .conv-title { font-weight: 600; font-size: .95rem; color: var(--gray-900); margin-bottom: 2px; }
+  .conv-body .conv-preview {
+    font-size: .85rem; color: var(--gray-500);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .conv-meta { text-align: right; flex-shrink: 0; }
+  .conv-meta .conv-time { font-size: .78rem; color: var(--gray-400); }
+  .conv-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 20px; height: 20px; border-radius: 999px;
+    background: var(--orange-600); color: #fff;
+    font-size: .7rem; font-weight: 700; padding: 0 6px; margin-top: 4px;
+  }
+  .estado-tag { font-size: .75rem; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-top: 4px; }
+  .estado-tag.pendiente { background: var(--orange-50); color: #8a5d00; }
+  .estado-tag.aceptada { background: var(--green-50); color: var(--green-800); }
+  .estado-tag.rechazada { background: var(--red-50); color: var(--red-600); }
+
+  .empty-state { margin-top: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-page">
+  <h1>Mis mensajes</h1>
+  <p class="sub">Conversaciones con el administrador sobre tus postulaciones.</p>
+
+  {% if conversaciones %}
+    <div class="conv-list">
+      {% for c in conversaciones %}
+        <a href="{{ url_for('ver_chat', suscripcion_id=c.id) }}" class="conv-item" style="animation-delay:{{ loop.index0 * 0.05 }}s">
+          <div class="conv-avatar">
+            <i data-lucide="message-circle" class="icon"></i>
+          </div>
+          <div class="conv-body">
+            <div class="conv-title">{{ c.convocatoria_titulo }}</div>
+            <div class="conv-preview">
+              {% if c.ultimo_mensaje %}
+                {{ c.ultimo_mensaje }}
+              {% else %}
+                <span style="color:var(--gray-300);">Sin mensajes todavía</span>
+              {% endif %}
+            </div>
+            <span class="estado-tag {{ c.estado }}">{{ c.estado|capitalize }}</span>
+          </div>
+          <div class="conv-meta">
+            {% if c.ultima_actividad %}
+              <div class="conv-time">{{ c.ultima_actividad }}</div>
+            {% endif %}
+            {% if c.no_leidos > 0 %}
+              <div class="conv-badge">{{ c.no_leidos }}</div>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p style="color:var(--gray-400);text-align:center;">No tenés conversaciones activas. Postulate a una convocatoria para empezar.</p>
+      <div style="text-align:center;margin-top:16px;">
+        <a href="{{ url_for('voluntariado') }}" class="btn btn-primary">
+          <i data-lucide="hand-heart" class="icon"></i> Ver convocatorias
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block fab %}{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión — Hogar Shalom{% endblock %}
+
+{% block head_extra %}
+<style>
+  .auth-wrap { display: flex; align-items: center; justify-content: center; padding: 56px 24px; min-height: calc(100vh - 64px - 200px); }
+  .auth-card {
+    width: 100%; max-width: 420px; background: var(--white);
+    padding: 36px; border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-200); box-shadow: var(--shadow-md);
+    animation: fade-up 0.4s ease both;
+  }
+  .auth-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-sm);
+    background: var(--green-50); display: flex;
+    align-items: center; justify-content: center; margin: 0 auto 18px;
+  }
+  .auth-icon .icon { width: 22px; height: 22px; color: var(--green-700); }
+  .auth-card h1 { font-size: 1.5rem; text-align: center; margin-bottom: 6px; letter-spacing: -0.02em; }
+  .auth-sub { text-align: center; color: var(--gray-500); margin-bottom: 28px; font-size: .95rem; }
+  .auth-card .btn { width: 100%; justify-content: center; padding: 12px; }
+  .auth-foot { text-align: center; margin-top: 22px; color: var(--gray-500); font-size: .9rem; }
+  .auth-foot a { color: var(--green-700); font-weight: 600; }
+  .auth-foot a:hover { text-decoration: underline; }
+  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--gray-400); font-size: .85rem; }
+  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; border-top: 1px solid var(--gray-200); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-icon"><i data-lucide="lock" class="icon"></i></div>
+    <h1>Iniciar sesión</h1>
+    <p class="auth-sub">Accede como voluntario o administrador.</p>
+    <form method="post" action="{{ url_for('login') }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="form-group">
+        <label for="identificador" class="form-label">Correo electrónico o usuario</label>
+        <input type="text" id="identificador" name="identificador"
+               class="form-input" placeholder="tucorreo@ejemplo.com"
+               value="{{ identificador or '' }}" required autofocus
+               autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="password" class="form-label">Contraseña</label>
+        <input type="password" id="password" name="password"
+               class="form-input" placeholder="••••••••" required
+               autocomplete="current-password">
+        <p class="form-hint" style="margin-top:6px;">
+          <i data-lucide="info" class="icon" style="width:13px;height:13px;display:inline;"></i>
+          Si te equivocaste, solo se borra la contraseña; tu usuario se queda.
+        </p>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i data-lucide="log-in" class="icon"></i> Entrar
+      </button>
+    </form>
+    <div class="auth-divider">o</div>
+    <p class="auth-foot">¿No tienes cuenta? <a href="{{ url_for('registro') }}">Crear cuenta</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block fab %}{% endblock %}

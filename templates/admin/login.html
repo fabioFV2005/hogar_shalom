@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Admin — Iniciar sesión{% endblock %}
+
+{% block head_extra %}
+<style>
+  .auth-wrap { display: flex; align-items: center; justify-content: center; padding: 64px 24px; }
+  .auth-card {
+    width: 100%; max-width: 420px; background: var(--fondo);
+    padding: 36px; border-radius: 16px; border: 1px solid var(--borde); box-shadow: var(--sombra);
+  }
+  .auth-icono {
+    width: 48px; height: 48px; border-radius: 12px; background: var(--verde-suave);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+  }
+  .auth-icono .icon { width: 24px; height: 24px; color: var(--verde); }
+  .auth-card h1 { font-size: 1.5rem; text-align: center; margin-bottom: 6px; letter-spacing: -0.02em; }
+  .auth-card p.sub { text-align: center; color: var(--texto-suave); margin-bottom: 26px; font-size: .95rem; }
+  .campo { margin-bottom: 16px; }
+  .campo label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .9rem; }
+  .campo input {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--borde);
+    border-radius: var(--radio); font-size: .98rem; font-family: inherit; transition: .15s;
+  }
+  .campo input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(31,111,84,0.12); }
+  .auth-card .btn { width: 100%; justify-content: center; margin-top: 6px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-icono"><i data-lucide="shield-check" class="icon"></i></div>
+    <h1>Panel administrador</h1>
+    <p class="sub">Acceso de gestión para convocatorias y postulaciones.</p>
+    <form method="post" action="{{ url_for('login_admin') }}">
+      <div class="campo">
+        <label for="usuario">Usuario</label>
+        <input type="text" id="usuario" name="usuario" required>
+      </div>
+      <div class="campo">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-primario">
+        <i data-lucide="log-in" class="icon"></i> Entrar al panel
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block fab %}{% endblock %}

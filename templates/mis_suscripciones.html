@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Mis voluntariados — Hogar Shalom{% endblock %}
+
+{% block head_extra %}
+<style>
+  .header-section {
+    background: linear-gradient(135deg, var(--green-950), var(--green-800));
+    color: var(--white); padding: 48px 24px; text-align: center;
+  }
+  .header-section h1 { font-size: 2rem; letter-spacing: -0.03em; font-weight: 700; margin-bottom: 8px; }
+  .header-section p { color: rgba(255,255,255,0.7); }
+
+  .list { display: grid; gap: 14px; }
+  .sub-item {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); padding: 20px;
+    box-shadow: var(--shadow-sm); transition: all 0.2s ease;
+    animation: fade-up 0.3s ease both;
+  }
+  .sub-item:hover { box-shadow: var(--shadow-md); }
+  .sub-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .sub-top h2 { font-size: 1.1rem; color: var(--gray-900); }
+  .sub-meta { color: var(--gray-500); font-size: .88rem; display: grid; gap: 3px; margin-bottom: 10px; }
+  .sub-meta strong { color: var(--gray-700); }
+  .sub-msg {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm); padding: 12px; font-size: .9rem;
+    color: var(--gray-600); margin-bottom: 12px;
+  }
+  .sub-msg strong { color: var(--gray-700); }
+  .sub-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  @media (max-width: 600px) {
+    .header-section h1 { font-size: 1.5rem; }
+    .sub-top { flex-direction: column; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header-section">
+  <h1 class="anim-fade-up">Mis voluntariados</h1>
+  <p class="anim-fade-up anim-delay-1">Estado de tus postulaciones y convocatorias asociadas.</p>
+</div>
+
+<section class="container page-section">
+  {% if suscripciones %}
+    <div class="list">
+      {% for s in suscripciones %}
+        <article class="sub-item" style="animation-delay:{{ loop.index0 * 0.06 }}s">
+          <div class="sub-top">
+            <h2>{{ s.titulo }}</h2>
+            <span class="badge badge-{% if s.estado == 'aceptada' %}green{% elif s.estado == 'rechazada' %}red{% else %}orange{% endif %}">
+              {{ s.estado|capitalize }}
+            </span>
+          </div>
+          <div class="sub-meta">
+            {% if s.lugar %}<span><strong>Lugar:</strong> {{ s.lugar }}</span>{% endif %}
+            {% if s.fecha_evento %}<span><strong>Fecha del evento:</strong> {{ s.fecha_evento }}</span>{% endif %}
+            <span><strong>Postulación enviada:</strong> {{ s.creado_en }}</span>
+          </div>
+          {% if s.mensaje %}
+            <div class="sub-msg">
+              <strong>Tu mensaje:</strong> {{ s.mensaje }}
+            </div>
+          {% endif %}
+          <div class="sub-actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('ver_convocatoria', convocatoria_id=s.convocatoria_id) }}">
+              <i data-lucide="map-pinned" class="icon"></i> Ver convocatoria
+            </a>
+            <form method="post" action="{{ url_for('desuscribirse', convocatoria_id=s.convocatoria_id) }}">
+              <button class="btn btn-ghost btn-sm" type="submit">
+                <i data-lucide="x" class="icon"></i> Cancelar postulación
+              </button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state anim-fade-up">
+      <i data-lucide="clipboard-x" class="icon"></i>
+      <p style="font-size:1.05rem;">Aún no tienes postulaciones.</p>
+      <p>Revisa las convocatorias activas y súmate como voluntario.</p>
+      <a href="{{ url_for('voluntariado') }}" class="btn btn-primary mt-16">
+        <i data-lucide="hand-heart" class="icon"></i> Ver convocatorias
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

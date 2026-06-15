@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+{% block title %}Hogar Shalom — Casa de retiro{% endblock %}
+
+{% block head_extra %}
+<style>
+  .hero {
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px;
+    align-items: center; max-width: var(--max-w); margin: 0 auto;
+    padding: 72px 24px 48px;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--green-700); font-weight: 600; font-size: .82rem;
+    text-transform: uppercase; letter-spacing: .1em; margin-bottom: 18px;
+    background: var(--green-50); padding: 6px 14px; border-radius: 999px;
+    border: 1px solid #c8e6c9;
+  }
+  .hero h1 {
+    font-size: 3rem; line-height: 1.12; letter-spacing: -0.04em;
+    font-weight: 800; color: var(--gray-950); margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--green-700); }
+  .hero p {
+    font-size: 1.1rem; color: var(--gray-500); margin-bottom: 12px;
+    max-width: 520px; line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .hero-image {
+    width: 100%; border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl); object-fit: cover;
+    aspect-ratio: 4/3; animation: fade-up 0.6s ease 0.2s both;
+  }
+
+  .section { padding: 80px 0; position: relative; }
+  .section-alt { background: var(--white); }
+  .section-header { text-align: center; max-width: 640px; margin: 0 auto 48px; }
+  .section-header h2 {
+    font-size: 2.2rem; letter-spacing: -0.03em; font-weight: 700;
+    color: var(--gray-950); margin-bottom: 12px;
+  }
+  .section-header p { color: var(--gray-500); font-size: 1.05rem; }
+
+  .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .value-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); padding: 32px 28px;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+  .value-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: var(--green-600);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .value-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .value-card:hover::before { transform: scaleX(1); }
+  .value-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-sm);
+    background: var(--green-50); display: flex; align-items: center;
+    justify-content: center; margin-bottom: 18px;
+  }
+  .value-icon .icon { width: 22px; height: 22px; color: var(--green-700); }
+  .value-card h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--gray-900); }
+  .value-card p { color: var(--gray-500); font-size: .93rem; line-height: 1.65; }
+
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .gallery-grid img {
+    width: 100%; height: 260px; object-fit: cover;
+    border-radius: var(--radius-md); border: 1px solid var(--gray-200);
+    transition: all 0.3s ease;
+  }
+  .gallery-grid img:hover { transform: scale(1.02); box-shadow: var(--shadow-md); }
+
+  /* WAVE DIVIDER */
+  .wave-divider {
+    display: block; width: 100%; height: auto; line-height: 0;
+    overflow: hidden; margin: 0;
+  }
+  .wave-divider svg {
+    display: block; width: 100%; height: 100px;
+    animation: wave-drift 10s ease-in-out infinite alternate;
+  }
+  @keyframes wave-drift {
+    0%   { transform: translateX(-6px) scaleX(1); }
+    100% { transform: translateX(6px) scaleX(1.003); }
+  }
+
+  /* Ola que ENTRA a la sección verde: la curva "mira hacia abajo",
+     su panza queda pegada al borde inferior y se rellena con el
+     color de la sección verde que viene después. */
+  .wave-into-green svg path { fill: var(--green-950); }
+
+  /* Ola que SALE de la sección verde: la curva "mira hacia arriba",
+     su panza queda pegada al borde superior y se rellena con el
+     color de la sección verde que viene antes (espejo vertical de la anterior). */
+  .wave-out-of-green svg path { fill: var(--green-950); }
+
+  /* SOCIAL PROMO SECTION */
+  .social-promo {
+    background: var(--green-950);
+    padding: 72px 24px; color: var(--white); overflow: hidden;
+    position: relative;
+  }
+  .social-promo::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+  .social-promo .container { position: relative; z-index: 1; }
+  .social-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+    align-items: center;
+  }
+  .social-left { text-align: center; }
+  .social-left h2 {
+    font-size: 2rem; letter-spacing: -0.03em; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .social-left p { color: rgba(255,255,255,0.7); font-size: 1.05rem; margin-bottom: 24px; }
+  .social-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .social-buttons .btn-social {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 28px; border-radius: 999px; font-weight: 600;
+    font-size: 1rem; border: none; cursor: pointer; text-decoration: none;
+    transition: all 0.25s ease;
+  }
+  .social-buttons .btn-social:hover { transform: translateY(-3px); }
+  .social-buttons .btn-facebook { background: #1877f2; color: #fff; box-shadow: 0 4px 16px rgba(24,119,242,0.35); }
+  .social-buttons .btn-facebook:hover { box-shadow: 0 8px 28px rgba(24,119,242,0.45); }
+  .social-buttons .btn-tiktok { background: #000; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .social-buttons .btn-tiktok:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.4); }
+  .social-buttons .btn-whatsapp { background: #25d366; color: #fff; box-shadow: 0 4px 16px rgba(37,211,102,0.35); }
+  .social-buttons .btn-whatsapp:hover { box-shadow: 0 8px 28px rgba(37,211,102,0.45); }
+  .social-buttons .btn-social .fab { font-size: 1.3rem; }
+
+  /* Mascota animation */
+  .mascota-wrap {
+    display: flex; justify-content: center; align-items: center;
+    position: relative;
+  }
+  .mascota {
+    width: 240px; height: 240px; object-fit: contain;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.2));
+    border-radius: 24px;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-14px) rotate(1deg); }
+  }
+
+  /* TikTok embed */
+  .tiktok-embed-wrap {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    border-radius: var(--radius-lg); overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .tiktok-embed-wrap iframe {
+    display: block; width: 100%; height: 560px; border: none;
+  }
+
+  .cta-section {
+    background: var(--green-950);
+    padding: 72px 24px; text-align: center; color: var(--white);
+  }
+  .cta-section h2 { font-size: 2.2rem; letter-spacing: -0.03em; margin-bottom: 14px; }
+  .cta-section p { color: rgba(255,255,255,0.7); max-width: 540px; margin: 0 auto 28px; font-size: 1.05rem; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 40px; }
+    .hero h1 { font-size: 2.2rem; }
+    .values-grid, .gallery-grid { grid-template-columns: 1fr; }
+    .section-header h2 { font-size: 1.8rem; }
+    .social-grid { grid-template-columns: 1fr; gap: 32px; }
+    .mascota { width: 180px; height: 180px; }
+    .tiktok-embed-wrap iframe { height: 450px; }
+    .wave-divider svg { height: 60px; }
+  }
+  @media (max-width: 600px) {
+    .mascota { width: 140px; height: 140px; }
+    .tiktok-embed-wrap iframe { height: 360px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="anim-fade-up">
+    <span class="hero-eyebrow">
+      <i data-lucide="heart-handshake" class="icon"></i>
+      Casa de retiro
+    </span>
+    <h1>Un hogar con <span>propósito</span> para nuestros adultos mayores</h1>
+    <p>
+      En Hogar Shalom acompañamos a cada residente con cuidado, respeto y
+      cercanía humana. Creemos en una vejez vivida con dignidad, compañía y alegría.
+    </p>
+    <p>
+      Tu tiempo puede transformar vidas. Súmate como voluntario y forma parte
+      de esta comunidad.
+    </p>
+    <div class="hero-actions">
+      {% if usuario_nombre %}
+        <a href="{{ url_for('voluntariado') }}" class="btn btn-primary btn-lg">
+          <i data-lucide="hand-heart" class="icon"></i> Ver convocatorias
+        </a>
+        <a href="{{ url_for('mis_chats') }}" class="btn btn-secondary btn-lg">
+          <i data-lucide="message-circle" class="icon"></i> Mis mensajes
+        </a>
+      {% else %}
+        <a href="{{ url_for('voluntariado') }}" class="btn btn-primary btn-lg">
+          <i data-lucide="hand-heart" class="icon"></i> Quiero hacer voluntariado
+        </a>
+        <a href="#conocenos" class="btn btn-secondary btn-lg">
+          <i data-lucide="arrow-down" class="icon"></i> Conócenos
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  <div>
+    <img src="{{ url_for('static', filename='home/img.png') }}"
+         alt="Adultos mayores acompañados por cuidadores" class="hero-image">
+  </div>
+</section>
+
+<section class="section" id="conocenos">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <h2>Nuestra esencia</h2>
+      <p>Los principios que guían cada día en el Hogar Shalom.</p>
+    </div>
+    <div class="values-grid">
+      <article class="value-card anim-fade-up anim-delay-1">
+        <div class="value-icon"><i data-lucide="users" class="icon"></i></div>
+        <h3>Compañía</h3>
+        <p>Acompañamiento constante para que nadie se sienta solo, con calidez y atención genuina.</p>
+      </article>
+      <article class="value-card anim-fade-up anim-delay-2">
+        <div class="value-icon"><i data-lucide="stethoscope" class="icon"></i></div>
+        <h3>Cuidado</h3>
+        <p>Un equipo dedicado vela por la salud y el bienestar integral de cada residente.</p>
+      </article>
+      <article class="value-card anim-fade-up anim-delay-3">
+        <div class="value-icon"><i data-lucide="home" class="icon"></i></div>
+        <h3>Hogar</h3>
+        <p>Un entorno cálido y familiar donde cada persona se siente verdaderamente en casa.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <h2>Nuestra comunidad</h2>
+      <p>Momentos cotidianos entre residentes y cuidadores.</p>
+    </div>
+    <div class="gallery-grid">
+      <img src="{{ url_for('static', filename='home/img_1.png') }}" alt="Convivencia en el Hogar Shalom" class="anim-fade-up anim-delay-1">
+      <img src="{{ url_for('static', filename='home/img_2.png') }}" alt="Cuidado y acompañamiento" class="anim-fade-up anim-delay-2">
+      <img src="{{ url_for('static', filename='home/img_3.png') }}" alt="Actividades diarias" class="anim-fade-up anim-delay-3">
+    </div>
+  </div>
+</section>
+
+<!-- WAVE: ENTRANDO a la sección verde. La panza de la curva queda
+     pegada al borde INFERIOR (hacia donde viene el verde) y se
+     cierra contra y=100. -->
+<div class="wave-divider wave-into-green">
+  <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+    <path d="M0,100 C200,55 400,95 600,50 C800,5 1000,95 1200,50 C1350,20 1400,80 1440,50 L1440,100 L0,100 Z"/>
+  </svg>
+</div>
+
+<!-- SOCIAL PROMO: Seguinos en redes -->
+<section class="social-promo">
+  <div class="container">
+    <div class="social-grid">
+      <div class="social-left anim-fade-up">
+        <h2>Seguinos en redes</h2>
+        <p>Descubrí el día a día del Hogar Shalom, las actividades con los residentes y cómo tu ayuda puede transformar vidas.</p>
+        <div class="social-buttons">
+          <a href="https://www.facebook.com/profile.php?id=100076359782200" target="_blank" rel="noopener" class="btn-social btn-facebook">
+            <i class="fab fa-facebook-f"></i> Facebook
+          </a>
+          <a href="https://www.tiktok.com/@hogar_shalom" target="_blank" rel="noopener" class="btn-social btn-tiktok">
+            <i class="fab fa-tiktok"></i> TikTok
+          </a>
+          <a href="https://wa.me/59171487850" target="_blank" rel="noopener" class="btn-social btn-whatsapp">
+            <i class="fab fa-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+      </div>
+      <div class="mascota-wrap anim-fade-up anim-delay-1">
+        <img src="{{ url_for('static', filename='images/mascota.png') }}"
+             alt="Mascota Hogar Shalom" class="mascota">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE: SALIENDO de la sección verde. Espejo vertical de la anterior:
+     la panza de la curva queda pegada al borde SUPERIOR (de donde viene
+     el verde) y se cierra contra y=0. -->
+<div class="wave-divider wave-out-of-green">
+  <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+    <path d="M0,0 C200,45 400,5 600,50 C800,95 1000,5 1200,50 C1350,80 1400,20 1440,50 L1440,0 L0,0 Z"/>
+  </svg>
+</div>
+
+<!-- Video TikTok embed -->
+<section class="section">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <h2>Mirá nuestro TikTok</h2>
+      <p>Viví un día en el Hogar Shalom a través de este video.</p>
+    </div>
+    <div class="anim-fade-up anim-delay-1" style="display:flex;justify-content:center;">
+      <div class="tiktok-embed-wrap">
+        <iframe src="https://www.tiktok.com/embed/v2/7578278758159781131"
+                title="TikTok Video" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <a href="https://www.tiktok.com/@hogar_shalom" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">
+        <i class="fab fa-tiktok" style="font-size:1.1rem;"></i> Ver más en TikTok
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <h2>Contactanos</h2>
+      <p>Estamos en Cochabamba, Bolivia. Seguinos en redes o escribinos por WhatsApp.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;">
+      <a href="https://www.facebook.com/profile.php?id=100076359782200" target="_blank" rel="noopener"
+         class="btn btn-secondary btn-lg" style="gap:10px;">
+        <i class="fab fa-facebook-f" style="font-size:1.2rem;"></i>
+        Facebook
+      </a>
+      <a href="https://www.tiktok.com/@hogar_shalom" target="_blank" rel="noopener"
+         class="btn btn-secondary btn-lg" style="gap:10px;">
+        <i class="fab fa-tiktok" style="font-size:1.2rem;"></i>
+        TikTok
+      </a>
+      <a href="https://wa.me/59171487850" target="_blank" rel="noopener"
+         class="btn btn-secondary btn-lg" style="gap:10px;">
+        <i class="fab fa-whatsapp" style="font-size:1.2rem;"></i>
+        WhatsApp
+      </a>
+      <a href="tel:+59171487850"
+         class="btn btn-secondary btn-lg" style="gap:10px;">
+        <i data-lucide="phone" class="icon" style="width:20px;height:20px;"></i>
+        7148-7850
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE: ENTRANDO a la sección verde (CTA). La panza de la curva queda
+     pegada al borde INFERIOR y se cierra contra y=100. -->
+<div class="wave-divider wave-into-green">
+  <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+    <path d="M0,100 C200,55 400,95 600,50 C800,5 1000,95 1200,50 C1350,20 1400,80 1440,50 L1440,100 L0,100 Z"/>
+  </svg>
+</div>
+
+<section class="cta-section">
+  <div class="container anim-fade-up">
+    <h2>¿Listo para marcar la diferencia?</h2>
+    <p>Tu tiempo, tus ganas y tu corazón pueden alegrar la vida de quienes más lo necesitan.</p>
+    {% if usuario_nombre %}
+      <a href="{{ url_for('voluntariado') }}" class="btn btn-accent btn-lg">
+        <i data-lucide="hand-heart" class="icon"></i> Ver convocatorias activas
+      </a>
+    {% else %}
+      <a href="{{ url_for('registro') }}" class="btn btn-accent btn-lg">
+        <i data-lucide="user-plus" class="icon"></i> Registrarme como voluntario
+      </a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- WAVE: SALIENDO de la sección verde (CTA). Espejo vertical de la
+     anterior: la panza de la curva queda pegada al borde SUPERIOR y
+     se cierra contra y=0. -->
+<div class="wave-divider wave-out-of-green">
+  <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+    <path d="M0,0 C200,45 400,5 600,50 C800,95 1000,5 1200,50 C1350,80 1400,20 1440,50 L1440,0 L0,0 Z"/>
+  </svg>
+</div>
+{% endblock %}
+
+{% block fab %}{% endblock %}

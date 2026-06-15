@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}{{ conv.convocatoria_titulo }} — Chat{% endblock %}
+
+{% block head_extra %}
+<style>
+  .chat-wrap { max-width: 800px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; height: calc(100vh - 64px - 200px); min-height: 500px; }
+  .chat-header {
+    display: flex; align-items: center; gap: 12px; padding: 16px 0;
+    border-bottom: 1px solid var(--gray-200); flex-shrink: 0;
+  }
+  .chat-header .back { color: var(--green-700); display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: .9rem; }
+  .chat-header .back:hover { gap: 8px; }
+  .chat-header h2 { font-size: 1.1rem; font-weight: 600; }
+  .chat-header .estado-tag { font-size: .75rem; padding: 2px 10px; border-radius: 999px; }
+  .estado-tag.pendiente { background: var(--orange-50); color: #8a5d00; }
+  .estado-tag.aceptada { background: var(--green-50); color: var(--green-800); }
+  .estado-tag.rechazada { background: var(--red-50); color: var(--red-600); }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 16px 0;
+    display: flex; flex-direction: column; gap: 6px;
+    scroll-behavior: smooth;
+  }
+  .msg-row {
+    display: flex; margin-bottom: 4px;
+  }
+  .msg-row.mio { justify-content: flex-end; }
+  .msg-row.suyo { justify-content: flex-start; }
+  .msg-bubble {
+    max-width: 75%; padding: 10px 14px; border-radius: 16px;
+    font-size: .93rem; line-height: 1.45; position: relative;
+    word-break: break-word;
+  }
+  .msg-row.mio .msg-bubble {
+    background: var(--green-900); color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-row.suyo .msg-bubble {
+    background: var(--gray-100); color: var(--gray-900);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-time {
+    font-size: .68rem; margin-top: 4px; opacity: 0.7;
+    text-align: right;
+  }
+  .msg-row.mio .msg-time { color: rgba(255,255,255,0.7); }
+  .msg-row.suyo .msg-time { color: var(--gray-400); }
+  .msg-divider {
+    text-align: center; font-size: .75rem; color: var(--gray-400);
+    margin: 12px 0; position: relative;
+  }
+  .msg-divider::before, .msg-divider::after {
+    content: ''; position: absolute; top: 50%; width: 30%;
+    border-top: 1px solid var(--gray-200);
+  }
+  .msg-divider::before { left: 0; }
+  .msg-divider::after { right: 0; }
+
+  .chat-input {
+    display: flex; gap: 10px; padding: 14px 0;
+    border-top: 1px solid var(--gray-200); flex-shrink: 0;
+  }
+  .chat-input input {
+    flex: 1; padding: 12px 16px; border: 1.5px solid var(--gray-300);
+    border-radius: 24px; font-family: var(--font); font-size: .93rem;
+    transition: 0.2s; outline: none;
+  }
+  .chat-input input:focus { border-color: var(--green-700); box-shadow: 0 0 0 3px rgba(15,76,58,0.1); }
+  .chat-input .btn-send {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--green-900); color: #fff; border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: 0.2s; flex-shrink: 0;
+  }
+  .chat-input .btn-send:hover { background: var(--green-800); transform: scale(1.05); }
+  .chat-input .btn-send:active { transform: scale(0.95); }
+  .chat-input .btn-send .icon { width: 20px; height: 20px; }
+  .chat-input .btn-send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .loading-msg { text-align: center; color: var(--gray-400); font-size: .85rem; padding: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-wrap">
+  <div class="chat-header">
+    <a href="{{ url_for('mis_chats') }}" class="back">
+      <i data-lucide="arrow-left" class="icon"></i> Volver
+    </a>
+    <div style="flex:1;text-align:center;">
+      <h2>{{ conv.convocatoria_titulo }}</h2>
+      <span class="estado-tag {{ conv.estado }}">{{ conv.estado|capitalize }}</span>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="loading-msg" id="loadingMsg">Cargando mensajes...</div>
+  </div>
+
+  <div class="chat-input">
+    <input type="text" id="msgInput" placeholder="Escribí un mensaje..." autofocus>
+    <button class="btn-send" id="btnSend" onclick="enviarMsg()">
+      <i data-lucide="send" class="icon"></i>
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block fab %}{% endblock %}
+
+{% block scripts %}
+<script>
+  const suscripcionId = {{ conv.id }};
+  const msgContainer = document.getElementById('chatMessages');
+  const msgInput = document.getElementById('msgInput');
+  const btnSend = document.getElementById('btnSend');
+  let ultimoId = 0;
+  let polling = true;
+
+  function escaparHTML(texto) {
+    const d = document.createElement('div');
+    d.textContent = texto;
+    return d.innerHTML;
+  }
+
+  function cargarMensajes() {
+    fetch(`/api/chat/${suscripcionId}/mensajes`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data.mensajes) return;
+        const msgs = data.mensajes;
+        if (msgs.length === 0) {
+          document.getElementById('loadingMsg').textContent = 'No hay mensajes todavía. Enviá el primero.';
+          return;
+        }
+        document.getElementById('loadingMsg').style.display = 'none';
+
+        let nuevo = false;
+        let ultimo = null;
+        msgs.forEach(m => {
+          if (m.id > ultimoId) {
+            nuevo = true;
+            const esMio = m.remitente_tipo === 'usuario';
+            const mismaFecha = ultimo && ultimo.slice(0, 5) === m.hora.slice(0, 5);
+            if (ultimo && !mismaFecha) {
+              const div = document.createElement('div');
+              div.className = 'msg-divider';
+              div.textContent = m.hora;
+              msgContainer.appendChild(div);
+            }
+            if (!mismaFecha && ultimo === null && msgs.length > 1) {
+              // skip — mostramos hora en el primer mensaje siempre
+            }
+            const row = document.createElement('div');
+            row.className = `msg-row ${esMio ? 'mio' : 'suyo'}`;
+            row.innerHTML = `
+              <div class="msg-bubble">
+                ${escaparHTML(m.mensaje)}
+                <div class="msg-time">${m.hora}</div>
+              </div>`;
+            msgContainer.appendChild(row);
+            ultimoId = m.id;
+            ultimo = m.hora;
+          }
+        });
+        if (nuevo) {
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+          const fd = new FormData();
+          fd.append('csrf_token', '{{ csrf_token }}');
+          fetch(`/api/chat/${suscripcionId}/leer`, { method: 'POST', body: fd });
+        }
+      });
+  }
+
+  function enviarMsg() {
+    const texto = msgInput.value.trim();
+    if (!texto) return;
+    btnSend.disabled = true;
+
+    const formData = new FormData();
+    formData.append('csrf_token', '{{ csrf_token }}');
+    formData.append('suscripcion_id', suscripcionId);
+    formData.append('mensaje', texto);
+
+    fetch('/api/chat/enviar', { method: 'POST', body: formData })
+      .then(r => r.json())
+      .then(data => {
+        if (data.ok) {
+          msgInput.value = '';
+          cargarMensajes();
+        }
+      })
+      .finally(() => { btnSend.disabled = false; });
+  }
+
+  msgInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      enviarMsg();
+    }
+  });
+
+  // Polling cada 2.5 segundos
+  cargarMensajes();
+  setInterval(cargarMensajes, 2500);
+</script>
+{% endblock %}

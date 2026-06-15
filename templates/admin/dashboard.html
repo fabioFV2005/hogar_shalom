@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Admin — Panel{% endblock %}
+
+{% block head_extra %}
+<style>
+  .admin-header {
+    background: linear-gradient(135deg, var(--gray-950), var(--gray-800));
+    color: var(--white); padding: 36px 24px;
+  }
+  .admin-header .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .admin-header h1 { font-size: 1.6rem; font-weight: 700; }
+  .admin-header p { color: rgba(255,255,255,0.55); font-size: .92rem; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); padding: 18px 20px;
+    box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px;
+    transition: 0.2s;
+  }
+  .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .stat-icon {
+    width: 42px; height: 42px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .stat-icon .icon { width: 20px; height: 20px; }
+  .stat-icon.orange { background: #fef3e2; color: #c77000; }
+  .stat-icon.green { background: var(--green-50); color: var(--green-700); }
+  .stat-icon.blue { background: #e8f0fe; color: #1a6bc4; }
+  .stat-icon.purple { background: #f0e8fe; color: #7c3aed; }
+  .stat-num { font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--gray-900); }
+  .stat-label { font-size: .82rem; color: var(--gray-500); }
+
+  /* Quick actions */
+  .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .qa-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); padding: 20px;
+    box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .qa-card:hover { border-color: var(--green-300); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .qa-card .qa-icon {
+    width: 40px; height: 40px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .qa-card .qa-icon .icon { width: 20px; height: 20px; }
+  .qa-card .qa-icon.plus { background: var(--green-50); color: var(--green-700); }
+  .qa-card .qa-icon.chat { background: #e8f0fe; color: #1a6bc4; }
+  .qa-card .qa-icon.list { background: #fef3e2; color: #c77000; }
+  .qa-card .qa-label { font-weight: 600; font-size: .92rem; color: var(--gray-900); }
+  .qa-card .qa-sub { font-size: .8rem; color: var(--gray-400); margin-top: 2px; }
+
+  /* Pending cards */
+  .pendientes-title {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  }
+  .pendientes-title h2 { font-size: 1.15rem; font-weight: 600; }
+  .pendientes-grid { display: grid; gap: 12px; margin-bottom: 32px; }
+  .pend-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); padding: 18px 20px;
+    box-shadow: var(--shadow-sm); transition: 0.2s;
+    animation: fade-up 0.3s ease both;
+  }
+  .pend-card:hover { box-shadow: var(--shadow-md); }
+  .pend-card .pend-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+  .pend-card .pend-name { font-weight: 600; font-size: 1rem; }
+  .pend-card .pend-conv { font-size: .85rem; color: var(--gray-400); }
+  .pend-card .pend-msg {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    font-size: .88rem; color: var(--gray-600); margin-bottom: 12px;
+    font-style: italic;
+  }
+  .pend-card .pend-contact { font-size: .82rem; color: var(--gray-400); margin-bottom: 10px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .pend-card .pend-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pend-card .pend-actions .btn { padding: 6px 14px; font-size: .84rem; }
+
+  .section-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md); overflow: hidden;
+    box-shadow: var(--shadow-sm); margin-bottom: 20px;
+  }
+  .section-card .card-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--gray-200);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-weight: 600; font-size: .95rem;
+  }
+  .section-card .card-body { padding: 0; }
+  .table-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .table-actions .btn { padding: 5px 10px; font-size: .8rem; }
+  td .badge { font-size: .75rem; padding: 3px 9px; }
+
+  .empty-section { text-align: center; padding: 36px; color: var(--gray-400); }
+  .empty-section .icon { width: 32px; height: 32px; margin-bottom: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <div class="container anim-fade-up">
+    <div>
+      <h1>Panel de administración</h1>
+      <p>Gestioná convocatorias, postulaciones y el chat con voluntarios.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn btn-primary" href="{{ url_for('nueva_convocatoria') }}" style="background:var(--green-600);">
+        <i data-lucide="plus-circle" class="icon"></i> Nueva convocatoria
+      </a>
+      <a class="btn btn-ghost" href="{{ url_for('admin_chats') }}" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.2);">
+        <i data-lucide="message-circle" class="icon"></i> Chats{% if admin_no_leidos > 0 %} ({{ admin_no_leidos }}){% endif %}
+      </a>
+    </div>
+  </div>
+</div>
+
+<section class="container page-section">
+  <!-- Postulaciones pendientes -->
+
+  <div class="pendientes-title anim-fade-up">
+    <i data-lucide="clock" class="icon" style="color:var(--orange-600);width:20px;height:20px;"></i>
+    <h2>Postulaciones pendientes</h2>
+    <span class="badge badge-orange">{{ pendientes }}</span>
+  </div>
+
+  {% if pendientes > 0 %}
+    <div class="pendientes-grid">
+      {% for s in suscripciones if s.estado == 'pendiente' %}
+        <div class="pend-card" style="animation-delay:{{ loop.index0 * 0.06 }}s">
+          <div class="pend-top">
+            <div>
+              <div class="pend-name">{{ s.usuario_nombre }}</div>
+              <div class="pend-conv">{{ s.convocatoria_titulo }}</div>
+            </div>
+            <span class="badge badge-orange">Pendiente</span>
+          </div>
+          <div class="pend-contact">
+            <span><i data-lucide="mail" class="icon" style="width:13px;height:13px;display:inline;"></i> {{ s.correo }}</span>
+            {% if s.telefono %}<span><i data-lucide="phone" class="icon" style="width:13px;height:13px;display:inline;"></i> {{ s.telefono }}</span>{% endif %}
+          </div>
+          {% if s.mensaje %}
+            <div class="pend-msg">"{{ s.mensaje }}"</div>
+          {% endif %}
+          <div class="pend-actions">
+            <form method="post" action="{{ url_for('cambiar_estado_suscripcion', suscripcion_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="estado" value="aceptada">
+              <button class="btn btn-sm btn-primary" type="submit">
+                <i data-lucide="check" class="icon"></i> Aceptar
+              </button>
+            </form>
+            <form method="post" action="{{ url_for('cambiar_estado_suscripcion', suscripcion_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="estado" value="rechazada">
+              <button class="btn btn-sm btn-ghost" type="submit" style="color:var(--red-600);">
+                <i data-lucide="x" class="icon"></i> Rechazar
+              </button>
+            </form>
+            <a href="{{ url_for('admin_ver_chat', suscripcion_id=s.id) }}" class="btn btn-sm btn-secondary">
+              <i data-lucide="message-circle" class="icon"></i> Chatear
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-section anim-fade-up" style="border:1px dashed var(--gray-300);border-radius:var(--radius-md);margin-bottom:32px;">
+      <i data-lucide="check-circle-2" class="icon" style="color:var(--green-500);"></i>
+      <p style="color:var(--green-700);font-weight:500;">No hay postulaciones pendientes. Todo al día.</p>
+    </div>
+  {% endif %}
+
+  <!-- Todas las suscripciones -->
+  <div class="section-card anim-fade-up">
+    <div class="card-header">
+      <span><i data-lucide="users" class="icon" style="margin-right:6px;"></i> Todas las postulaciones</span>
+      <span class="badge badge-gray">{{ total_postulaciones }}</span>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Voluntario</th>
+              <th>Contacto</th>
+              <th>Convocatoria</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in suscripciones %}
+              <tr>
+                <td style="font-weight:600;">{{ s.usuario_nombre }}</td>
+                <td><span style="font-size:.85rem;">{{ s.correo }}</span></td>
+                <td style="font-size:.88rem;">{{ s.convocatoria_titulo }}</td>
+                <td>
+                  <span class="badge badge-{% if s.estado == 'aceptada' %}green{% elif s.estado == 'rechazada' %}red{% else %}orange{% endif %}">
+                    {{ s.estado|capitalize }}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <a href="{{ url_for('admin_ver_chat', suscripcion_id=s.id) }}" class="btn btn-sm btn-secondary">
+                      <i data-lucide="message-circle" class="icon"></i> Chat
+                      {% if s.chat_no_leidos > 0 %}
+                        <span class="nav-badge">{{ s.chat_no_leidos }}</span>
+                      {% endif %}
+                    </a>
+                    {% if s.estado == 'pendiente' %}
+                    <form method="post" action="{{ url_for('cambiar_estado_suscripcion', suscripcion_id=s.id) }}" style="display:inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="estado" value="aceptada">
+                      <button class="btn btn-sm btn-ghost" type="submit" style="color:var(--green-700);">Aceptar</button>
+                    </form>
+                    <form method="post" action="{{ url_for('cambiar_estado_suscripcion', suscripcion_id=s.id) }}" style="display:inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="estado" value="rechazada">
+                      <button class="btn btn-sm btn-ghost" type="submit" style="color:var(--red-600);">Rechazar</button>
+                    </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray-400);">No hay postulaciones todavía.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Convocatorias -->
+  <div class="section-card anim-fade-up">
+    <div class="card-header">
+      <span><i data-lucide="megaphone" class="icon" style="margin-right:6px;"></i> Convocatorias publicadas</span>
+      <a href="{{ url_for('nueva_convocatoria') }}" class="btn btn-sm btn-primary">
+        <i data-lucide="plus-circle" class="icon"></i> Nueva
+      </a>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Título</th>
+              <th>Lugar</th>
+              <th>Cupo</th>
+              <th>Postulados</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in convocatorias %}
+              <tr>
+                <td style="font-weight:600;">{{ c.titulo }}</td>
+                <td style="font-size:.88rem;color:var(--gray-500);">{{ c.lugar or '—' }}</td>
+                <td>{{ c.cupo or '—' }}</td>
+                <td>{{ c.total_suscritos }}</td>
+                <td>
+                  {% if c.activa %}
+                    <span class="badge badge-green">Activa</span>
+                  {% else %}
+                    <span class="badge badge-gray">Inactiva</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <a href="{{ url_for('ver_convocatoria', convocatoria_id=c.id) }}" class="btn btn-sm btn-secondary">
+                      <i data-lucide="eye" class="icon"></i> Ver
+                    </a>
+                    <form method="post" action="{{ url_for('toggle_convocatoria', convocatoria_id=c.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="btn btn-sm btn-ghost" type="submit">
+                        {% if c.activa %}Desactivar{% else %}Activar{% endif %}
+                      </button>
+                    </form>
+                    <form method="post" action="{{ url_for('eliminar_convocatoria', convocatoria_id=c.id) }}"
+                          onsubmit="return confirm('¿Eliminar esta convocatoria? No se puede deshacer.');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="btn btn-sm btn-ghost" type="submit" style="color:var(--red-600);">
+                        <i data-lucide="trash-2" class="icon"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--gray-400);">No hay convocatorias creadas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block fab %}{% endblock %}
